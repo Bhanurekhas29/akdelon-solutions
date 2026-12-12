@@ -208,6 +208,17 @@ try {
         echo "Super Admin created: " . ADMIN_DEFAULT_USERNAME . " / " . ADMIN_DEFAULT_EMAIL . " (change the password after login)\n";
     }
 
+    // 9. First install only: load the starting website content (texts and picture paths)
+    $seed = __DIR__ . '/seed_content.sql';
+    if (is_file($seed) && !(int) $pdo->query('SELECT COUNT(*) FROM settings')->fetchColumn()) {
+        foreach (file($seed, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+            if (stripos($line, 'INSERT') === 0) {
+                $pdo->exec($line);
+            }
+        }
+        echo "Starting content loaded\n";
+    }
+
     echo "\nSetup finished.\n";
 } catch (PDOException $e) {
     http_response_code(500);
