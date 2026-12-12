@@ -41,7 +41,11 @@ export default function FloatingIcons() {
     items.push({ key: 'whatsapp', label: 'Chat on WhatsApp', href: `https://wa.me/${digits(cfg.whatsapp.number)}${text}`, icon: 'whatsapp', external: true });
   }
   if (cfg.email.enabled && cfg.email.address) {
-    items.push({ key: 'email', label: 'Send an email', href: `mailto:${cfg.email.address}`, icon: 'mail' });
+    // Phones open their mail app; on a computer (often no mail app set up) Gmail opens in a new tab
+    const to = encodeURIComponent(cfg.email.address);
+    items.push(phone
+      ? { key: 'email', label: 'Send an email', href: `mailto:${cfg.email.address}`, icon: 'mail' }
+      : { key: 'email', label: 'Send an email', href: `https://mail.google.com/mail/?view=cm&fs=1&to=${to}`, icon: 'mail', external: true });
   }
   if (cfg.call.enabled && digits(cfg.call.number).length >= 10) {
     items.push({ key: 'call', label: 'Call us', href: `tel:+${digits(cfg.call.number)}`, icon: 'phone' });
