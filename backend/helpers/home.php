@@ -156,14 +156,14 @@ function contact_defaults(): array
         'badge_text'    => 'Within 1 business day',
         'comment_hint'  => 'Share your hiring goals, team size, or HR requirements...',
         'info_heading'  => 'CONTACT',
-        'address'       => '538/2A, Amirtha Enclave, Ulagapuram, Chennimalai, Erode - 638051.',
+        'address'       => '5/337, Amirtha Enclave, Ulagapuram, Chennimalai, Erode - 638051',
         'phone'         => '+91 95140 82675',
         'email'         => 'akdelonsolutions@gmail.com',
         'hours'         => "Mon to Sat : 9:30 AM to 5:30 PM\nSunday : Closed",
         'md_title'      => 'Managing Director',
         'md_name'       => 'DURGADEVI NARASIMMAN, MSW',
         'md_email'      => 'akdelonsolutions@gmail.com',
-        'map_query'     => '538/2A, Amirtha Enclave, Ulagapuram, Chennimalai, Erode 638051',
+        'map_query'     => '5/337, Amirtha Enclave, Ulagapuram, Chennimalai, Erode 638051',
     ];
 }
 
