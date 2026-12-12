@@ -33,7 +33,7 @@ export default function SiteFooter() {
             <ul className="sf-social" aria-label="Social media">
               {d.social.map((x, i) => {
                 const label = NETWORKS.find((n) => n.key === x.network)?.label || x.network;
-                return <li key={i}><a href={x.url} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}><SocialIcon name={x.network} size={18} /></a></li>;
+                return <li key={i}><a href={x.url} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}><SocialIcon name={x.network} size={20} colored /></a></li>;
               })}
             </ul>
           )}
