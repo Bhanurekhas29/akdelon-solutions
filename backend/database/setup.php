@@ -42,7 +42,7 @@ try {
     // 1. Connect to the server (no database yet)
     $pdo = new PDO('mysql:host=' . DB_HOST . ';port=' . DB_PORT . ';charset=utf8mb4', DB_USER, DB_PASS, [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-    ]);
+    ] + (defined('DB_SSL_CA') && DB_SSL_CA ? [PDO::MYSQL_ATTR_SSL_CA => DB_SSL_CA] : []));
 
     // 2. Create the database
     $pdo->exec('CREATE DATABASE IF NOT EXISTS `' . DB_NAME . '` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
