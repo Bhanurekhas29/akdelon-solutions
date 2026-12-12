@@ -9,8 +9,11 @@ import FormField from '../components/FormField';
 import PageHead from '../components/PageHead';
 import { useToast } from '../components/Toast';
 import Icon from '../layout/topbar/icons';
+import SocialIcon, { NETWORKS } from '../../components/SocialIcons';
 
 const MAX_SERVICES = 8;
+const MAX_SOCIAL = 10;
+const URL_RE = /^https?:\/\/\S+$/i;
 const LINK_RE = /^(\/(?!\/)\S*|https?:\/\/\S+)$/i;
 const PHONE_RE = /^\+?[0-9][0-9 ()-]{6,28}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
@@ -50,6 +53,25 @@ export default function Footer() {
   const removeService = (i) => { setErrors({}); setV((s) => ({ ...s, services: s.services.filter((_, n) => n !== i) })); };
   const addService = () => setV((s) => ({ ...s, services: [...s.services, { label: '', link: '' }] }));
 
+  const setSocial = (i, field, value) => {
+    setV((s) => ({ ...s, social: s.social.map((it, n) => (n === i ? { ...it, [field]: value } : it)) }));
+    setErrors((s) => ({ ...s, [`social.${i}.${field}`]: '' }));
+  };
+  const moveSocial = (i, d) => {
+    setErrors({});
+    setV((s) => {
+      const social = [...s.social];
+      [social[i], social[i + d]] = [social[i + d], social[i]];
+      return { ...s, social };
+    });
+  };
+  const removeSocial = (i) => { setErrors({}); setV((s) => ({ ...s, social: s.social.filter((_, n) => n !== i) })); };
+  const addSocial = () => {
+    // Suggest the first network that is not in the list yet
+    const next = NETWORKS.find((n) => !v.social.some((x) => x.network === n.key)) || NETWORKS[0];
+    setV((s) => ({ ...s, social: [...s.social, { network: next.key, url: '', enabled: true }] }));
+  };
+
   // Same rules as the server
   const validate = () => {
     const e = {};
@@ -61,6 +83,9 @@ export default function Footer() {
       if (!s.label.trim()) e[`services.${i}.label`] = 'Enter the service name';
       else if (s.label.trim().length > 60) e[`services.${i}.label`] = 'Keep this to 60 characters or less';
       if (s.link.trim() && !LINK_RE.test(s.link.trim())) e[`services.${i}.link`] = 'Use a link like /services or https://example.com';
+    });
+    v.social.forEach((x, i) => {
+      if (x.url.trim() && !URL_RE.test(x.url.trim())) e[`social.${i}.url`] = 'Use a full link like https://instagram.com/yourpage';
     });
     return e;
   };
@@ -141,6 +166,31 @@ export default function Footer() {
               {text('email', 'Email address', { type: 'email', hint: 'Optional. Visitors can tap it to write.' })}
             </div>
             <FormField label="Address" name="address" as="textarea" rows={3} value={v.address} onChange={set} error={errors.address} maxLength={250} hint="Optional. Each line you type shows on a new line." />
+          </fieldset>
+
+          <fieldset className="panel" disabled={!canEdit || busy}>
+            <h2 className="panel-title">Social media</h2>
+            <p className="f-hint">Shown as small icons in the footer. A row with no link, or switched off, is hidden on the website. Up to {MAX_SOCIAL} links.</p>
+            {v.social.map((x, i) => (
+              <div className="menu-row social-row" key={i}>
+                <span className="menu-no"><SocialIcon name={x.network} size={18} /></span>
+                <FormField label="Network" name={`sn${i}`} as="select" value={x.network} onChange={(e) => setSocial(i, 'network', e.target.value)}>
+                  {NETWORKS.map((n) => <option key={n.key} value={n.key}>{n.label}</option>)}
+                </FormField>
+                <FormField label="Profile link" name={`su${i}`} value={x.url} onChange={(e) => setSocial(i, 'url', e.target.value)} error={errors[`social.${i}.url`]} maxLength={255} autoComplete="off" type="url" placeholder={`https://${{ x: 'x.com', instagram: 'instagram.com', youtube: 'youtube.com', facebook: 'facebook.com', linkedin: 'linkedin.com' }[x.network]}/yourpage`} />
+                <label className="social-on">
+                  <input type="checkbox" checked={x.enabled} onChange={(e) => setSocial(i, 'enabled', e.target.checked)} /> Show
+                </label>
+                <div className="menu-btns">
+                  <button type="button" className="icon-btn" onClick={() => moveSocial(i, -1)} disabled={i === 0} aria-label="Move up" title="Move up"><span aria-hidden="true">↑</span></button>
+                  <button type="button" className="icon-btn" onClick={() => moveSocial(i, 1)} disabled={i === v.social.length - 1} aria-label="Move down" title="Move down"><span aria-hidden="true">↓</span></button>
+                  <button type="button" className="icon-btn danger" onClick={() => removeSocial(i)} aria-label="Remove" title="Remove"><Icon name="trash" size={18} /></button>
+                </div>
+              </div>
+            ))}
+            {v.social.length < MAX_SOCIAL && (
+              <button type="button" className="adm-btn ghost small" onClick={addSocial} style={{ justifySelf: 'start' }}><Icon name="plus" size={16} /> Add social link</button>
+            )}
           </fieldset>
 
           <fieldset className="panel" disabled={!canEdit || busy}>

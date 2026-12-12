@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../utils/api';
+import SocialIcon, { NETWORKS } from './SocialIcons';
 import '../styles/site-footer.css';
 
 const isExternal = (link) => /^https?:\/\//i.test(link);
@@ -28,6 +29,14 @@ export default function SiteFooter() {
         <div className="sf-brand">
           {d.logo && <img src={d.logo} alt={d.site_name} />}
           {d.tagline && <p className="sf-tagline">{d.tagline}</p>}
+          {d.social?.length > 0 && (
+            <ul className="sf-social" aria-label="Social media">
+              {d.social.map((x, i) => {
+                const label = NETWORKS.find((n) => n.key === x.network)?.label || x.network;
+                return <li key={i}><a href={x.url} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}><SocialIcon name={x.network} size={18} /></a></li>;
+              })}
+            </ul>
+          )}
         </div>
 
         <nav className="sf-col" aria-label={d.nav_title}>

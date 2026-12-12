@@ -60,11 +60,28 @@ foreach ($given as $i => $it) {
     $services[] = ['label' => $label, 'link' => $link];
 }
 
+// Social links: network, link and on/off. A row without a link is kept but not shown on the website.
+$social = [];
+$given = is_array($in['social'] ?? null) ? array_values($in['social']) : [];
+if (count($given) > 10) {
+    json_error('Add up to 10 social links', 422);
+}
+foreach ($given as $i => $it) {
+    $network = (string) ($it['network'] ?? '');
+    $url     = trim((string) ($it['url'] ?? ''));
+    if (!in_array($network, SOCIAL_NETWORKS, true)) $errors["social.$i.network"] = 'Choose a network';
+    if ($url !== '' && (strlen($url) > 255 || !preg_match('#^https?://#i', $url) || !filter_var($url, FILTER_VALIDATE_URL))) {
+        $errors["social.$i.url"] = 'Use a full link like https://instagram.com/yourpage';
+    }
+    $social[] = ['network' => $network, 'url' => $url, 'enabled' => !empty($it['enabled'])];
+}
+
 if ($errors) {
     json_fields_error($errors);
 }
 
 $cfg['services'] = $services;
+$cfg['social']   = $social;
 set_setting('footer_config', json_encode($cfg, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
 log_message("Saved footer settings by #{$me['id']}");
 json_success(['footer' => footer_settings()]);

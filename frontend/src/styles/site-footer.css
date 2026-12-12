@@ -22,3 +22,8 @@
   .site-footer-inner { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px; }
   .sf-bottom-inner { flex-direction: row; justify-content: space-between; }
 }
+
+/* Social media icons */
+.sf-social { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 0; padding: 0; list-style: none; }
+.sf-social a { display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 50%; color: #fff; text-decoration: none; transition: background 0.2s, border-color 0.2s, transform 0.2s; }
+.sf-social a:hover, .sf-social a:focus-visible { background: #f28c28; border-color: #f28c28; color: #fff; text-decoration: none; transform: translateY(-3px); }

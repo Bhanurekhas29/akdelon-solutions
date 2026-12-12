@@ -440,3 +440,9 @@ textarea.f-control { height: auto; padding: 10px 14px; resize: vertical; }
 .icon-up-box img { width: 100%; height: 100%; object-fit: contain; }
 .menu-row > .icon-up { grid-column: 1 / -1; padding-top: 8px; border-top: 1px dashed #d5dcef; }
 .menu-row > .icon-up { order: 99; }
+
+/* Footer: social media rows */
+.social-row .f-group { min-width: 0; }
+@media (min-width: 768px) { .social-row { grid-template-columns: 24px 170px minmax(0, 1fr) auto auto; } .social-on { margin-top: 32px; } }
+.social-on { display: inline-flex; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--color-subtext); white-space: nowrap; }
+.social-on input { width: 18px; height: 18px; accent-color: var(--color-primary); }

@@ -8,7 +8,10 @@ require_once __DIR__ . '/../../helpers/footer.php';
 
 api_start(['GET']);
 $brand = brand_settings();
-json_success(['footer' => footer_settings() + [
+$footer = footer_settings();
+// Only links that are switched on and have an address
+$footer['social'] = array_values(array_filter($footer['social'], fn($s) => !empty($s['enabled']) && $s['url'] !== ''));
+json_success(['footer' => $footer + [
     'nav_items'   => header_settings()['items'], // same links as the header menu
     'logo'        => $brand['footer_logo'] ?: $brand['header_logo'],
     'site_name'   => $brand['site_name'],
