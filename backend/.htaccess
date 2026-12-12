@@ -1,0 +1,2 @@
+# For Apache (XAMPP / production): block direct access to private folders
+RedirectMatch 403 ^/(config|helpers|database|logs)/

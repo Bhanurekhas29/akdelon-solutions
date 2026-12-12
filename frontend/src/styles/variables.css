@@ -1,0 +1,25 @@
+/* Brand colours, fonts and spacing */
+:root {
+  /* Colours */
+  --color-primary: #002789;   /* headings, buttons, brand */
+  --color-white: #ffffff;     /* backgrounds, text on dark */
+  --color-subtext: #444654;   /* paragraphs, subtext */
+  --color-black: #000000;     /* strong text */
+
+  /* Fonts */
+  --font-heading: 'Wix Madefor Display', sans-serif;
+  --font-body: 'Instrument Sans', sans-serif;
+
+  /* Layout */
+  --container: 1200px;
+  --gutter: 20px;
+  --radius: 12px;
+
+  /* Motion */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Bigger side space on larger screens */
+@media (min-width: 768px) {
+  :root { --gutter: 32px; }
+}

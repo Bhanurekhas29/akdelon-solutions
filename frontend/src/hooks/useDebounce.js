@@ -1,0 +1,11 @@
+// Returns the value after the user stops changing it for a moment.
+import { useEffect, useState } from 'react';
+
+export default function useDebounce(value, delay = 350) {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() => {
+    const t = setTimeout(() => setDebounced(value), delay);
+    return () => clearTimeout(t);
+  }, [value, delay]);
+  return debounced;
+}

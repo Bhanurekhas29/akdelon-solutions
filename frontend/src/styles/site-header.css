@@ -1,0 +1,38 @@
+/* Website header */
+.site-header { position: sticky; top: 0; z-index: 50; background: var(--color-white); border-bottom: 1px solid #eef0f6; }
+.site-header-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: 1400px; margin: 0 auto; padding: 10px var(--gutter); }
+.site-logo { display: block; flex: none; }
+.site-logo img { display: block; height: 46px; width: auto; }
+.site-logo span { font-family: var(--font-heading); font-weight: 800; color: var(--color-primary); }
+
+.site-nav ul { display: flex; align-items: center; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.site-nav a { display: block; white-space: nowrap; font-family: var(--font-body); font-weight: 500; font-size: 1rem; color: var(--color-subtext); text-decoration: none; transition: color 0.2s; }
+.site-nav a:hover { color: var(--color-primary); }
+.site-nav a.active { color: var(--color-primary); font-weight: 600; }
+
+.site-cta { align-items: center; gap: 10px; padding: 14px 24px; border-radius: 999px; background: var(--color-primary); color: #fff; font-family: var(--font-body); font-weight: 600; font-size: 0.98rem; text-decoration: none; white-space: nowrap; transition: background 0.2s, transform 0.2s; }
+.site-cta:hover { background: #001b63; transform: translateY(-1px); }
+.site-cta-d { display: none; }
+.site-nav .site-cta-m { display: inline-flex; justify-content: center; margin-top: 12px; color: #fff !important; }
+
+.site-burger { display: grid; gap: 5px; width: 44px; height: 44px; place-content: center; border: 1px solid #c9d2ea; border-radius: 12px; background: #fff; cursor: pointer; }
+.site-burger span { display: block; width: 20px; height: 2px; border-radius: 2px; background: var(--color-primary); }
+
+/* Phone and tablet: menu drops down under the header */
+.site-nav { position: absolute; left: 0; right: 0; top: 100%; display: none; padding: 12px var(--gutter) 20px; background: #fff; border-bottom: 1px solid #eef0f6; box-shadow: 0 12px 24px rgba(0, 20, 80, 0.08); }
+.site-nav.open { display: block; }
+.site-nav ul { flex-direction: column; align-items: stretch; }
+.site-nav li a { padding: 12px 8px; border-bottom: 1px solid #eef0f6; }
+.site-nav li a.active { box-shadow: inset 3px 0 0 var(--color-primary); padding-left: 14px; }
+
+/* Desktop: logo, menu pill and button in one row */
+@media (min-width: 1024px) {
+  .site-burger { display: none; }
+  .site-nav { position: static; display: block; padding: 0; border: 1px solid #c4c8d8; border-radius: 999px; background: #fff; box-shadow: none; }
+  .site-nav ul { flex-direction: row; padding: 0 12px; }
+  .site-nav li a, .site-nav li a.active { padding: 16px 20px; border: 0; box-shadow: none; position: relative; }
+  .site-nav li a.active::after { content: ""; position: absolute; left: 20px; right: 20px; bottom: 11px; height: 2px; background: var(--color-primary); border-radius: 2px; }
+  .site-nav .site-cta-m { display: none; }
+  .site-cta-d { display: inline-flex; }
+  .site-logo img { height: 52px; }
+}

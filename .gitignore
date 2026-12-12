@@ -1,0 +1,9 @@
+node_modules/
+frontend/dist/
+backend/logs/*.log
+backend/media/*
+!backend/media/.gitkeep
+.env
+backend/config/config.php
+*.log
+.tmp*

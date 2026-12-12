@@ -1,0 +1,53 @@
+/* Website-wide motion: scroll reveal, header shadow, progress bar and extra hover effects */
+.scroll-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 70; transform-origin: 0 50%; background: linear-gradient(90deg, #002789, #6f8fe8, #f28c28); pointer-events: none; }
+
+/* Reveal on scroll */
+.rv { opacity: 0; transform: translateY(26px); transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
+.rv.rv-in { opacity: 1; transform: none; }
+
+/* Header */
+.site-header { transition: box-shadow 0.3s ease; }
+.site-header.is-scrolled { box-shadow: 0 8px 28px rgba(0, 20, 80, 0.1); }
+.site-logo img { transition: transform 0.3s ease; }
+.site-logo:hover img { transform: scale(1.04); }
+@media (min-width: 1024px) {
+  .site-nav li a:not(.active)::after { content: ""; position: absolute; left: 20px; right: 20px; bottom: 11px; height: 2px; border-radius: 2px; background: var(--color-primary); transform: scaleX(0); transform-origin: left; transition: transform 0.3s ease; }
+  .site-nav li a:not(.active):hover::after { transform: scaleX(1); }
+}
+
+/* Buttons: arrow nudges forward, pressed state */
+.hero-btn svg, .cta-btn svg, .val-cta-btn svg, .ct-submit svg, .site-cta svg { transition: transform 0.25s ease; }
+.hero-btn:hover svg, .cta-btn:hover svg, .val-cta-btn:hover svg, .ct-submit:hover svg, .site-cta:hover svg { transform: translateX(5px); }
+.hero-btn:active, .cta-btn:active, .val-cta-btn:active, .ct-submit:active, .site-cta:active, .sd-more-btn:active { transform: scale(0.97); }
+
+/* Pictures zoom gently inside their cards */
+.ind-img img, .svc-img img, .sd-photo img { transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+.ind-card:hover .ind-img img, .svc-card:hover .svc-img img, .sd-photo:hover img { transform: scale(1.07); }
+
+/* Small icons */
+.vm-icon, .val-icon, .eng-icon, .who-avatar, .adv-icon, .ct-info li > span { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+.vm-item:hover .vm-icon, .who-card:hover .who-avatar { transform: scale(1.1); box-shadow: 0 8px 20px rgba(0, 39, 137, 0.2); }
+.val-card:hover .val-icon { transform: scale(1.18) rotate(-6deg); }
+.ct-info li:hover > span { transform: scale(1.1); }
+.hero-stats li { transition: transform 0.3s ease; }
+.hero-stats li:hover { transform: translateY(-3px); }
+
+/* Footer links slide a little */
+.sf-col a { display: inline-block; transition: color 0.2s, transform 0.25s ease; }
+.sf-col a:hover { transform: translateX(4px); text-decoration: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rv { opacity: 1; transform: none; transition: none; }
+  .scroll-progress { display: none; }
+  * { scroll-behavior: auto !important; }
+}
+.custom-icon { display: block; object-fit: contain; }
+.svc-icon img.custom-icon { position: relative; z-index: 1; width: 32px; height: 32px; }
+.ind-icon img.custom-icon { width: 28px; height: 28px; }
+.hero-stat-top img.custom-icon, .vm-icon img.custom-icon, .val-icon img.custom-icon, .sd-badge img.custom-icon, .cta-icon img.custom-icon { max-width: 100%; max-height: 100%; }
+
+/* Hero pictures: slow zoom and drift behind the text */
+.hero, .ab-hero, .sv-hero { isolation: isolate; }
+.hero-bg { position: absolute; inset: 0; z-index: -1; background-size: cover; background-repeat: no-repeat; transform-origin: 60% 50%; will-change: transform; animation: hero-drift 10s ease-in-out infinite alternate; }
+@keyframes hero-drift { from { transform: scale(1) translate3d(0, 0, 0); } to { transform: scale(1.12) translate3d(-2%, -1.5%, 0); } }
+@media (prefers-reduced-motion: reduce) { .hero-bg { animation: none; } }
