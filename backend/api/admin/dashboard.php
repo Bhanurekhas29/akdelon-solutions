@@ -15,7 +15,11 @@ $stats = db()->query("SELECT
         COUNT(*) AS total,
         COALESCE(SUM(status = 'new'), 0) AS new_count,
         COALESCE(SUM(status = 'read'), 0) AS read_count,
-        COALESCE(SUM(created_at >= DATE_FORMAT(CURDATE(), '%Y-%m-01')), 0) AS this_month
+        COALESCE(SUM(created_at >= DATE_FORMAT(CURDATE(), '%Y-%m-01')), 0) AS this_month,
+        COALESCE(SUM(created_at >= DATE_FORMAT(CURDATE() - INTERVAL 1 MONTH, '%Y-%m-01') AND created_at < DATE_FORMAT(CURDATE(), '%Y-%m-01')), 0) AS last_month,
+        COALESCE(SUM(created_at >= CURDATE()), 0) AS today,
+        COALESCE(SUM(created_at >= CURDATE() - INTERVAL 6 DAY), 0) AS week,
+        COALESCE(SUM(created_at >= CURDATE() - INTERVAL 13 DAY AND created_at < CURDATE() - INTERVAL 6 DAY), 0) AS prev_week
     FROM enquiries")->fetch();
 
 // 2. Chart: one number per day (days with no enquiries count as 0)
@@ -42,6 +46,10 @@ json_success([
         'new'        => (int) $stats['new_count'],
         'read'       => (int) $stats['read_count'],
         'this_month' => (int) $stats['this_month'],
+        'last_month' => (int) $stats['last_month'],
+        'today'      => (int) $stats['today'],
+        'week'       => (int) $stats['week'],
+        'prev_week'  => (int) $stats['prev_week'],
     ],
     'days'   => $days,
     'series' => $series,

@@ -25,6 +25,7 @@ import EmailSettings from './pages/EmailSettings';
 import '../styles/admin.css';
 import '../styles/admin-layout.css';
 import '../styles/admin-pages.css';
+import '../styles/admin-dashboard.css';
 
 // One browser tab title for every admin page
 function TabTitle() {

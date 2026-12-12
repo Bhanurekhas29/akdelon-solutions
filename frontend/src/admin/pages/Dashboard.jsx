@@ -1,11 +1,12 @@
-// Dashboard: summary cards, 7 / 30 day chart and the latest 5 enquiries.
+// Dashboard: summary cards, 7 / 30 day chart, status ring and the latest 5 enquiries.
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { api } from '../../utils/api';
 import { formatDate, today } from '../../utils/format';
 import { useAuth } from '../AuthContext';
-import BarChart from '../components/BarChart';
+import AreaChart from '../components/AreaChart';
+import StatusRing from '../components/StatusRing';
 import CountUp from '../components/CountUp';
 import PageHead from '../components/PageHead';
 import StatusBadge from '../components/StatusBadge';
@@ -17,7 +18,6 @@ const item = { hidden: { opacity: 0, y: 18 }, show: { opacity: 1, y: 0, transiti
 
 export default function Dashboard() {
   const { admin, can } = useAuth();
-  const navigate = useNavigate();
   const [days, setDays] = useState(7);
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
@@ -36,15 +36,21 @@ export default function Dashboard() {
 
   const canSee = can('enquiries', 'view');
   const monthStart = today().slice(0, 8) + '01';
+  const st = data?.stats;
+  const diff = (now, before, unit) => {
+    const d = now - before;
+    return d === 0 ? `Same as ${unit}` : `${d > 0 ? '+' : ''}${d} vs ${unit}`;
+  };
   const cards = data && [
-    { label: 'Total enquiries', value: data.stats.total, icon: 'mail', tone: 'blue', to: '/admin/enquiries' },
-    { label: 'New', value: data.stats.new, icon: 'bell', tone: 'orange', to: '/admin/enquiries?status=new' },
-    { label: 'Read', value: data.stats.read, icon: 'mailOpen', tone: 'green', to: '/admin/enquiries?status=read' },
-    { label: 'This month', value: data.stats.this_month, icon: 'calendar', tone: 'purple', to: `/admin/enquiries?from=${monthStart}` },
+    { label: 'Total enquiries', value: st.total, icon: 'mail', tone: 'blue', to: '/admin/enquiries', note: diff(st.week, st.prev_week, 'last week'), up: st.week >= st.prev_week },
+    { label: 'New', value: st.new, icon: 'bell', tone: 'orange', to: '/admin/enquiries?status=new', note: `${st.today} today`, up: true },
+    { label: 'Read', value: st.read, icon: 'mailOpen', tone: 'green', to: '/admin/enquiries?status=read', note: `${st.total ? Math.round((st.read / st.total) * 100) : 0}% handled`, up: true },
+    { label: 'This month', value: st.this_month, icon: 'calendar', tone: 'purple', to: `/admin/enquiries?from=${monthStart}`, note: diff(st.this_month, st.last_month, 'last month'), up: st.this_month >= st.last_month },
   ];
+  const initials = (n = '') => n.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '?';
 
   return (
-    <>
+    <div className="dash">
       <PageHead title={`Hello, ${admin.name}!`} subtitle="Here is what is happening with your enquiries." />
 
       {error && <p className="form-alert" role="alert">{error}</p>}
@@ -57,8 +63,9 @@ export default function Dashboard() {
             <>
               <span className={`stat-icon ${c.tone}`}><Icon name={c.icon} size={22} /></span>
               <span className="stat-text">
-                <span className="stat-value"><CountUp value={c.value} /></span>
                 <span className="stat-label">{c.label}</span>
+                <span className="stat-value"><CountUp value={c.value} /></span>
+                <span className={`stat-note ${c.up ? 'up' : 'down'}`}>{c.note}</span>
               </span>
             </>
           );
@@ -70,23 +77,30 @@ export default function Dashboard() {
         })}
       </motion.div>
 
-      {/* Chart */}
+      {/* Chart and status ring */}
       {data && (
-        <motion.section className="panel" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.3, ease: [0.22, 1, 0.36, 1] }} aria-labelledby="chart-title">
-          <div className="panel-head">
-            <h2 id="chart-title">Enquiries</h2>
-            <div className="seg" role="group" aria-label="Chart range">
-              {[7, 30].map((n) => (
-                <button key={n} type="button" className={days === n ? 'on' : ''} aria-pressed={days === n} onClick={() => setDays(n)}>
-                  {n} days
-                </button>
-              ))}
+        <div className="dash-row">
+          <motion.section className="panel" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.3, ease: [0.22, 1, 0.36, 1] }} aria-labelledby="chart-title">
+            <div className="panel-head">
+              <h2 id="chart-title">Enquiries</h2>
+              <div className="seg" role="group" aria-label="Chart range">
+                {[7, 30].map((n) => (
+                  <button key={n} type="button" className={days === n ? 'on' : ''} aria-pressed={days === n} onClick={() => setDays(n)}>
+                    {n} days
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-          <div className={chartLoading ? 'chart-wrap busy' : 'chart-wrap'}>
-            <BarChart key={data.days} data={data.series} />
-          </div>
-        </motion.section>
+            <div className={chartLoading ? 'chart-wrap busy' : 'chart-wrap'}>
+              <AreaChart key={data.days} data={data.series} />
+            </div>
+          </motion.section>
+
+          <motion.section className="panel" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.35, ease: [0.22, 1, 0.36, 1] }} aria-labelledby="status-title">
+            <div className="panel-head"><h2 id="status-title">By status</h2></div>
+            <StatusRing news={st.new} read={st.read} />
+          </motion.section>
+        </div>
       )}
 
       {/* Latest enquiries */}
@@ -99,27 +113,24 @@ export default function Dashboard() {
           {data.latest.length === 0 ? (
             <p className="empty">No enquiries yet.</p>
           ) : (
-            <table className="table rt">
-              <thead>
-                <tr><th>Name</th><th>Subject</th><th>Date</th><th>Status</th></tr>
-              </thead>
-              <tbody>
-                {data.latest.map((r) => (
-                  <tr key={r.id} className="row-click" onClick={() => navigate(`/admin/enquiries?open=${r.id}`)}>
-                    <td data-label="Name">
-                      <Link to={`/admin/enquiries?open=${r.id}`} className="cell-main" onClick={(e) => e.stopPropagation()}>{r.name}</Link>
-                      <span className="cell-sub">{r.email}</span>
-                    </td>
-                    <td data-label="Subject">{r.subject || '-'}</td>
-                    <td data-label="Date">{formatDate(r.created_at)}</td>
-                    <td data-label="Status"><StatusBadge status={r.status} /></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <ul className="dash-list">
+              {data.latest.map((r) => (
+                <li key={r.id}>
+                  <Link to={`/admin/enquiries?open=${r.id}`} className="dash-item">
+                    <span className="dash-avatar" aria-hidden="true">{initials(r.name)}</span>
+                    <span className="dash-who">
+                      <strong>{r.name}</strong>
+                      <small>{r.subject || r.email}</small>
+                    </span>
+                    <span className="dash-when">{formatDate(r.created_at)}</span>
+                    <StatusBadge status={r.status} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
           )}
         </motion.section>
       )}
-    </>
+    </div>
   );
 }
